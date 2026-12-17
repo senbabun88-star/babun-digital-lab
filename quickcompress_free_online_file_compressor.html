@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickCompress — Free Online Image &amp; PDF Compressor</title>
+    <meta name="description" content="Reduce image and PDF file sizes to your exact target in KB or MB. Free, fast, beginner-friendly, and 100% private — files never leave your device.">
+    <meta name="keywords" content="image compressor, pdf compressor, compress image to 20kb, reduce image size, online file compressor, free image compressor">
+    <meta name="author" content="QuickCompress">
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:title" content="QuickCompress — Free Online Image & PDF Compressor">
+    <meta property="og:description" content="Compress JPG, PNG, WebP, and PDF files to your exact target size in KB or MB. Runs privately right in your browser.">
+    <meta property="og:type" content="website">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF CDN (PDF Export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- PDF.js CDN (PDF Input & Rendering) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            DEFAULT: '#5258E4',
+                            hover: '#4348D0',
+                            light: '#EEF0FF',
+                        },
+                        surface: '#F8F9FC',
+                    },
+                    boxShadow: {
+                        soft: '0 10px 40px -10px rgba(15, 23, 42, 0.08)',
+                        card: '0 4px 24px -4px rgba(15, 23, 42, 0.06)',
+                        button: '0 8px 20px -6px rgba(82, 88, 228, 0.45)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #1F2937;
+            overflow-x: hidden;
+        }
+        .drop-zone-active {
+            border-color: #5258E4 !important;
+            background-color: #EEF0FF !important;
+            transform: scale(1.01);
+        }
+        .checkerboard {
+            background-image:
+                linear-gradient(45deg, #E5E7EB 25%, transparent 25%),
+                linear-gradient(-45deg, #E5E7EB 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #E5E7EB 75%),
+                linear-gradient(-45deg, transparent 75%, #E5E7EB 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+            background-color: #F8F9FC;
+        }
+        .format-pill-active {
+            background-color: #5258E4 !important;
+            color: #FFFFFF !important;
+            border-color: #5258E4 !important;
+            box-shadow: 0 6px 16px -4px rgba(82, 88, 228, 0.4);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 antialiased selection:bg-[#5258E4] selection:text-white">
+
+    <!-- 1. Clean Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <a href="#" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-[#5258E4] group-hover:bg-[#4348D0] text-white flex items-center justify-center shadow-sm transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                </div>
+                <span class="font-display font-bold text-lg text-gray-900 tracking-tight">QuickCompress</span>
+            </a>
+
+            <nav class="flex items-center gap-4 sm:gap-7 text-sm font-medium text-gray-600">
+                <a href="#how-to-use" class="hover:text-[#5258E4] transition whitespace-nowrap">How to Use</a>
+                <a href="#supported-formats" class="hidden sm:inline hover:text-[#5258E4] transition whitespace-nowrap">Supported Formats</a>
+                <a href="#faq" class="hover:text-[#5258E4] transition whitespace-nowrap">FAQ</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Inline Notification Banner (Never uses alert()) -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 mt-4">
+        <div id="messageBanner" class="hidden rounded-2xl p-4 text-sm font-medium border flex items-start justify-between gap-3 animate-fade-up">
+            <div class="flex items-start gap-2.5">
+                <svg id="bannerIcon" class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+                <span id="bannerText"></span>
+            </div>
+            <button type="button" onclick="hideBanner()" class="opacity-60 hover:opacity-100 p-1 rounded-lg" aria-label="Dismiss message">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <main>
+        <!-- 2. Hero Section -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-12 sm:pb-16">
+            <!-- Centered Headline & Subtitle -->
+            <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-gray-900 tracking-tight leading-tight mb-4">
+                    Free online image &amp; PDF compressor.
+                </h1>
+                <p class="text-base sm:text-lg text-gray-600 leading-relaxed">
+                    Reduce image and PDF file sizes to your exact target in KB or MB. Simple, fast, and runs right in your browser.
+                </p>
+            </div>
+
+            <!-- Two-Column Hero Layout (Shown before file upload) -->
+            <div id="heroUploadGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center max-w-5xl mx-auto animate-fade-up">
+
+                <!-- Left Column: Visual Demo Card -->
+                <div class="lg:col-span-5">
+                    <div class="relative rounded-3xl overflow-hidden shadow-soft aspect-[4/4.2] bg-gradient-to-br from-sky-200 via-indigo-100 to-amber-100 p-5 flex items-center justify-center select-none">
+                        <!-- Crisp coastal landscape SVG illustration -->
+                        <svg class="absolute inset-0 w-full h-full object-cover" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#3B82F6"/>
+                                    <stop offset="52%" stop-color="#93C5FD"/>
+                                    <stop offset="100%" stop-color="#FEF3C7"/>
+                                </linearGradient>
+                                <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#0284C7"/>
+                                    <stop offset="100%" stop-color="#0F766E"/>
+                                </linearGradient>
+                                <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#FFFBEB"/>
+                                    <stop offset="100%" stop-color="#FCD34D"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="400" height="420" fill="url(#sky)"/>
+                            <circle cx="290" cy="115" r="46" fill="url(#sun)" opacity="0.95"/>
+                            <!-- Soft Clouds -->
+                            <g fill="#FFFFFF" opacity="0.72">
+                                <ellipse cx="95" cy="95" rx="48" ry="14"/>
+                                <ellipse cx="122" cy="84" rx="28" ry="13"/>
+                                <ellipse cx="220" cy="150" rx="42" ry="10"/>
+                            </g>
+                            <!-- Distant Mountains -->
+                            <path d="M0 245 Q85 180 175 235 T360 220 L400 240 L400 290 L0 290 Z" fill="#6366F1" opacity="0.35"/>
+                            <path d="M0 265 Q110 205 220 255 T400 235 L400 310 L0 310 Z" fill="#4338CA" opacity="0.28"/>
+                            <!-- Ocean -->
+                            <rect x="0" y="255" width="400" height="165" fill="url(#sea)"/>
+                            <!-- Water shimmer -->
+                            <g fill="#FFFFFF" opacity="0.28">
+                                <rect x="255" y="272" width="70" height="4" rx="2"/>
+                                <rect x="235" y="286" width="95" height="4" rx="2"/>
+                                <rect x="260" y="302" width="60" height="3" rx="2"/>
+                                <rect x="248" y="318" width="84" height="3" rx="2"/>
+                            </g>
+                            <!-- Foreground Coastal Hill -->
+                            <path d="M0 320 Q120 295 260 365 Q340 400 400 385 L400 420 L0 420 Z" fill="#1E293B" opacity="0.88"/>
+                            <path d="M0 338 Q100 318 225 385 L0 420 Z" fill="#0F172A" opacity="0.55"/>
+                        </svg>
+
+                        <!-- Original Size Dark Pill Badge (Top-Right) -->
+                        <span class="relative z-20 absolute top-4 right-4 px-3.5 py-1.5 rounded-full bg-gray-900/85 backdrop-blur text-white text-xs font-bold tracking-wide shadow-md">
+                            100 MB
+                        </span>
+
+                        <!-- Inner Dashed White Frame (Compressed Result Visual) -->
+                        <div class="relative z-10 w-[78%] h-[74%] rounded-2xl border-2 border-dashed border-white/90 shadow-inner flex items-start justify-end p-3">
+                            <span class="px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-xs font-extrabold shadow-lg tracking-wide">
+                                20 MB
+                            </span>
+                            <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-emerald-500 text-white text-[11px] font-bold shadow">
+                                80% Smaller
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Clean White Upload Card -->
+                <div class="lg:col-span-7">
+                    <div id="dropZone"
+                        class="group cursor-pointer bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-gray-100 hover:shadow-xl transition-all duration-200">
+                        <input id="fileInput" type="file"
+                            accept="image/jpeg,image/png,image/webp,image/bmp,image/gif,image/avif,image/svg+xml,application/pdf,.jpg,.jpeg,.png,.webp,.bmp,.gif,.avif,.svg,.pdf"
+                            class="hidden">
+
+                        <div class="rounded-2xl border-2 border-dashed border-[#CBD5E1] group-hover:border-[#5258E4] px-6 py-12 sm:py-14 text-center transition-colors">
+                            <h2 class="font-display font-bold text-xl sm:text-2xl text-gray-900 mb-1">
+                                Drag and drop an image or PDF
+                            </h2>
+                            <p class="font-display font-bold text-xl sm:text-2xl text-[#5258E4] mb-6">
+                                or <span class="underline decoration-2 underline-offset-4">browse to upload.</span>
+                            </p>
+
+                            <button type="button" id="uploadTriggerBtn"
+                                class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#5258E4] hover:bg-[#4348D0] active:scale-[0.98] text-white font-semibold text-base shadow-button transition">
+                                Upload your file
+                            </button>
+
+                            <p class="mt-4 text-xs text-gray-500 max-w-sm mx-auto">
+                                Supports JPG, PNG, WebP, GIF, BMP, AVIF, SVG &amp; PDF (mobile &amp; desktop friendly)
+                            </p>
+
+                            <!-- Trust Badges with Soft Rose-Pink Checkmarks -->
+                            <div class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm font-medium text-gray-700">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-[#EC4899] shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Free to use
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-[#EC4899] shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+                                    </svg>
+                                    No login required
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-[#EC4899] shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Runs privately in your browser
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="mt-3 text-center text-xs text-gray-500">
+                        Your files are compressed directly on your device and are never uploaded to a server.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. Active Compression Workspace (Appears once a file is selected) -->
+            <div id="workspaceSection" class="hidden max-w-4xl mx-auto space-y-6 animate-fade-up">
+
+                <!-- Controls Card -->
+                <div class="bg-white rounded-3xl border border-gray-200 shadow-soft p-5 sm:p-8">
+
+                    <!-- File Summary Header -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-gray-100">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <img id="miniThumb" src="" alt="Uploaded file preview" class="w-14 h-14 rounded-2xl object-cover border border-gray-200 checkerboard shrink-0">
+                            <div class="min-w-0">
+                                <p id="origFileName" class="font-display font-bold text-gray-900 text-base truncate">file.jpg</p>
+                                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-gray-500 mt-1">
+                                    <span id="origTypeBadge" class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold text-xs uppercase">JPG</span>
+                                    <span id="origFileSize" class="px-2.5 py-0.5 rounded-full bg-[#EEF0FF] text-[#5258E4] font-bold text-xs">0 KB</span>
+                                    <span id="origMeta">0 × 0 px</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="changeFileBtn" type="button"
+                            class="self-start sm:self-auto px-4 py-2 rounded-full text-sm font-semibold bg-[#F8F9FC] hover:bg-gray-100 border border-gray-200 text-gray-700 transition">
+                            Change file
+                        </button>
+                    </div>
+
+                    <!-- Output Format Selector -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-gray-900 mb-2.5">Output Format</label>
+                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                            <button type="button" data-format="auto" class="format-pill format-pill-active px-3 py-2.5 rounded-full border border-gray-200 text-sm font-semibold transition active:scale-95">Auto</button>
+                            <button type="button" data-format="image/jpeg" class="format-pill px-3 py-2.5 rounded-full border border-gray-200 bg-[#F8F9FC] text-gray-700 hover:border-[#5258E4] text-sm font-semibold transition active:scale-95">JPG</button>
+                            <button type="button" data-format="image/png" class="format-pill px-3 py-2.5 rounded-full border border-gray-200 bg-[#F8F9FC] text-gray-700 hover:border-[#5258E4] text-sm font-semibold transition active:scale-95">PNG</button>
+                            <button type="button" data-format="image/webp" class="format-pill px-3 py-2.5 rounded-full border border-gray-200 bg-[#F8F9FC] text-gray-700 hover:border-[#5258E4] text-sm font-semibold transition active:scale-95">WebP</button>
+                            <button type="button" data-format="application/pdf" class="format-pill px-3 py-2.5 rounded-full border border-gray-200 bg-[#F8F9FC] text-gray-700 hover:border-[#5258E4] text-sm font-semibold transition active:scale-95">PDF</button>
+                        </div>
+                        <p id="formatHint" class="mt-2 text-xs text-gray-500">
+                            Auto keeps PDF as PDF and converts images to mobile-friendly JPG.
+                        </p>
+
+                        <!-- PDF Page Picker (only shown when PDF input + image output) -->
+                        <div id="pdfPageSelectorBox" class="hidden mt-3 p-3.5 rounded-2xl bg-[#EEF0FF] border border-[#5258E4]/20 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-[#5258E4]">Choose which PDF page to export as an image:</span>
+                            <select id="pdfPageSelect" class="rounded-full border border-[#5258E4]/30 bg-white px-3.5 py-1.5 text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#5258E4]"></select>
+                        </div>
+                    </div>
+
+                    <!-- Target Size & Auto-Resize Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Target Size -->
+                        <div class="space-y-3">
+                            <label for="targetSizeInput" class="block text-sm font-bold text-gray-900">Target File Size</label>
+                            <div class="flex items-stretch gap-2">
+                                <input id="targetSizeInput" type="number" min="1" step="any" inputmode="decimal" value="500"
+                                    class="flex-1 min-w-0 rounded-2xl border border-gray-300 bg-[#F8F9FC] px-4 py-3 text-lg font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5258E4] focus:bg-white transition">
+                                <select id="targetUnitSelect"
+                                    class="w-24 rounded-2xl border border-gray-300 bg-[#F8F9FC] px-3 py-3 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#5258E4] cursor-pointer">
+                                    <option value="KB">KB</option>
+                                    <option value="MB">MB</option>
+                                </select>
+                            </div>
+
+                            <!-- Quick Presets -->
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-size="50" data-unit="KB" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F8F9FC] border border-gray-200 hover:border-[#5258E4] hover:text-[#5258E4] transition">50 KB</button>
+                                <button type="button" data-size="100" data-unit="KB" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F8F9FC] border border-gray-200 hover:border-[#5258E4] hover:text-[#5258E4] transition">100 KB</button>
+                                <button type="button" data-size="500" data-unit="KB" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F8F9FC] border border-gray-200 hover:border-[#5258E4] hover:text-[#5258E4] transition">500 KB</button>
+                                <button type="button" data-size="1" data-unit="MB" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F8F9FC] border border-gray-200 hover:border-[#5258E4] hover:text-[#5258E4] transition">1 MB</button>
+                                <button type="button" data-size="5" data-unit="MB" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F8F9FC] border border-gray-200 hover:border-[#5258E4] hover:text-[#5258E4] transition">5 MB</button>
+                                <button type="button" data-size="10" data-unit="MB" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F8F9FC] border border-gray-200 hover:border-[#5258E4] hover:text-[#5258E4] transition">10 MB</button>
+                                <button type="button" data-size="20" data-unit="MB" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F8F9FC] border border-gray-200 hover:border-[#5258E4] hover:text-[#5258E4] transition">20 MB</button>
+                            </div>
+                        </div>
+
+                        <!-- Auto-Resize Option -->
+                        <div class="flex items-center">
+                            <label class="w-full flex items-start gap-3 p-4 rounded-2xl bg-[#F8F9FC] border border-gray-200 cursor-pointer select-none">
+                                <input id="allowResizeCheckbox" type="checkbox" checked
+                                    class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#5258E4] focus:ring-[#5258E4] cursor-pointer">
+                                <span class="text-sm leading-snug">
+                                    <span class="font-bold text-gray-900 block mb-0.5">Auto-resize dimensions if needed to reach target size</span>
+                                    <span class="text-xs text-gray-500">Keeps your original resolution whenever possible and only scales down if quality compression alone isn't enough.</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Primary Compress Action & Progress -->
+                    <div class="mt-7 flex flex-col sm:flex-row sm:items-center gap-4">
+                        <button id="compressBtn" type="button"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#5258E4] hover:bg-[#4348D0] active:scale-[0.98] text-white font-bold text-base shadow-button transition disabled:opacity-60 disabled:cursor-not-allowed">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                            <span>Compress File Now</span>
+                        </button>
+
+                        <div id="progressContainer" class="hidden flex-1 space-y-1.5">
+                            <div class="flex items-center justify-between text-xs font-semibold text-gray-700 gap-2">
+                                <span id="statusText" class="truncate">Preparing...</span>
+                                <span id="progressPercent" class="text-[#5258E4] tabular-nums">0%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                                <div id="progressBar" class="h-full bg-[#5258E4] rounded-full transition-all duration-150" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Side-by-Side Result & Comparison Card -->
+                <div id="resultsSection" class="hidden bg-white rounded-3xl border border-gray-200 shadow-soft p-5 sm:p-8 space-y-6 animate-fade-up">
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-full bg-emerald-50 text-[#10B981] flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3 class="font-display font-bold text-xl text-gray-900 leading-tight">Your file is ready!</h3>
+                                <span id="reductionBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#10B981] text-xs font-bold">Saved 0%</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <a id="downloadBtn" href="#" download="compressed-file"
+                                class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#10B981] hover:bg-emerald-600 active:scale-[0.98] text-white font-bold text-sm shadow-md transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                                Download Compressed File
+                            </a>
+                            <button id="resetBtn" type="button"
+                                class="px-5 py-3 rounded-full text-sm font-semibold bg-[#F8F9FC] hover:bg-gray-100 border border-gray-200 text-gray-700 transition">
+                                Compress Another File
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Preview Comparison Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Original Card -->
+                        <div class="rounded-2xl border border-gray-200 overflow-hidden bg-[#F8F9FC] flex flex-col">
+                            <div class="px-4 py-3 bg-white border-b border-gray-100 flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Original</span>
+                                <span id="statOrigFormat" class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-bold uppercase">JPG</span>
+                            </div>
+                            <div class="p-4 flex items-center justify-center min-h-[200px] max-h-[320px] checkerboard overflow-hidden">
+                                <img id="previewBeforeImg" src="" alt="Original file preview" class="max-h-[290px] w-auto object-contain rounded-lg shadow-sm">
+                            </div>
+                            <div class="px-4 py-3 bg-white border-t border-gray-100 flex items-center justify-between text-sm">
+                                <span id="statOrigSize" class="font-bold text-gray-900 tabular-nums">—</span>
+                                <span id="statOrigMeta" class="text-xs text-gray-500">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Compressed Card -->
+                        <div class="rounded-2xl border-2 border-[#10B981]/50 overflow-hidden bg-[#F8F9FC] flex flex-col">
+                            <div class="px-4 py-3 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-[#10B981]">Compressed</span>
+                                <span id="statNewFormat" class="px-2 py-0.5 rounded-full bg-white text-[#10B981] text-[11px] font-bold uppercase shadow-sm">JPG</span>
+                            </div>
+                            <div class="p-4 flex items-center justify-center min-h-[200px] max-h-[320px] checkerboard overflow-hidden">
+                                <img id="previewAfterImg" src="" alt="Compressed file preview" class="max-h-[290px] w-auto object-contain rounded-lg shadow-sm">
+                            </div>
+                            <div class="px-4 py-3 bg-emerald-50/70 border-t border-emerald-100 flex items-center justify-between text-sm">
+                                <span id="statNewSize" class="font-bold text-[#10B981] tabular-nums">—</span>
+                                <span id="statNewMeta" class="text-xs text-gray-600">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="compressionDetailNote" class="text-center text-xs text-gray-500"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Beginner-Friendly "How to use it" Section -->
+        <section id="how-to-use" class="bg-[#F8F9FC] border-y border-gray-100 py-14 sm:py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-gray-900 tracking-tight mb-3">
+                        How to compress your files in 3 easy steps
+                    </h2>
+                    <p class="text-sm sm:text-base text-gray-600">
+                        No editing skills required. Shrink any photo or PDF in seconds.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Step 1 -->
+                    <div class="bg-white rounded-3xl p-7 border border-gray-100 shadow-card">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-2xl bg-[#EEF0FF] text-[#5258E4] flex items-center justify-center font-display font-extrabold text-lg">1</span>
+                            <svg class="w-6 h-6 text-[#5258E4]/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Upload your file</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Tap "Upload your file" or drag and drop any photo (JPG, PNG, WebP, etc.) or PDF from your phone or computer.
+                        </p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-white rounded-3xl p-7 border border-gray-100 shadow-card">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-2xl bg-[#EEF0FF] text-[#5258E4] flex items-center justify-center font-display font-extrabold text-lg">2</span>
+                            <svg class="w-6 h-6 text-[#5258E4]/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Enter your target size</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Type the exact size you need (like 20 MB, 500 KB, or 100 KB) or tap a quick preset button, then choose your output format.
+                        </p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-white rounded-3xl p-7 border border-gray-100 shadow-card">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-2xl bg-[#EEF0FF] text-[#5258E4] flex items-center justify-center font-display font-extrabold text-lg">3</span>
+                            <svg class="w-6 h-6 text-[#10B981]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Compress &amp; Download</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">
+                            Click "Compress File Now", check the preview and new file size, and tap Download to save it instantly.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Supported Formats Strip -->
+        <section id="supported-formats" class="py-12 sm:py-16 bg-white">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-gray-900 mb-6">
+                    Supported mobile &amp; desktop formats
+                </h2>
+                <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3">
+                    <span class="px-5 py-2.5 rounded-full bg-[#F8F9FC] border border-gray-200 text-sm font-bold text-gray-800">JPG / JPEG</span>
+                    <span class="px-5 py-2.5 rounded-full bg-[#F8F9FC] border border-gray-200 text-sm font-bold text-gray-800">PNG</span>
+                    <span class="px-5 py-2.5 rounded-full bg-[#F8F9FC] border border-gray-200 text-sm font-bold text-gray-800">WebP</span>
+                    <span class="px-5 py-2.5 rounded-full bg-[#EEF0FF] border border-[#5258E4]/25 text-sm font-bold text-[#5258E4]">PDF</span>
+                    <span class="px-5 py-2.5 rounded-full bg-[#F8F9FC] border border-gray-200 text-sm font-bold text-gray-800">GIF</span>
+                    <span class="px-5 py-2.5 rounded-full bg-[#F8F9FC] border border-gray-200 text-sm font-bold text-gray-800">BMP</span>
+                    <span class="px-5 py-2.5 rounded-full bg-[#F8F9FC] border border-gray-200 text-sm font-bold text-gray-800">AVIF</span>
+                    <span class="px-5 py-2.5 rounded-full bg-[#F8F9FC] border border-gray-200 text-sm font-bold text-gray-800">SVG</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Quick Beginner FAQ Section -->
+        <section id="faq" class="bg-[#F8F9FC] border-t border-gray-100 py-14 sm:py-20">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6">
+                <div class="text-center mb-10">
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-gray-900 tracking-tight">
+                        Frequently Asked Questions
+                    </h2>
+                </div>
+
+                <div class="space-y-3">
+                    <details class="group bg-white rounded-2xl border border-gray-200 p-5 shadow-sm" open>
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-display font-bold text-gray-900 text-sm sm:text-base">
+                            Is this tool free and safe?
+                            <svg class="w-5 h-5 text-gray-400 group-open:rotate-180 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </summary>
+                        <p class="mt-3 text-sm text-gray-600 leading-relaxed">
+                            Yes! It is 100% free with no login required. All compression runs directly inside your web browser using client-side JavaScript — your photos and PDFs are never uploaded to any server.
+                        </p>
+                    </details>
+
+                    <details class="group bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-display font-bold text-gray-900 text-sm sm:text-base">
+                            How do I hit an exact size like 20 MB or 100 KB?
+                            <svg class="w-5 h-5 text-gray-400 group-open:rotate-180 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </summary>
+                        <p class="mt-3 text-sm text-gray-600 leading-relaxed">
+                            Our tool uses a smart binary search algorithm over compression quality (5% to 98%) to get as close as possible to your target file size without going over. If needed, keeping "Auto-resize dimensions" checked lets it gently scale down resolution to reach very small targets.
+                        </p>
+                    </details>
+
+                    <details class="group bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-display font-bold text-gray-900 text-sm sm:text-base">
+                            Can I use it on my mobile phone?
+                            <svg class="w-5 h-5 text-gray-400 group-open:rotate-180 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </summary>
+                        <p class="mt-3 text-sm text-gray-600 leading-relaxed">
+                            Absolutely. QuickCompress is designed for both Android and iOS browsers as well as desktop computers, with large touch-friendly buttons and responsive previews.
+                        </p>
+                    </details>
+
+                    <details class="group bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-display font-bold text-gray-900 text-sm sm:text-base">
+                            Why is my PNG still large?
+                            <svg class="w-5 h-5 text-gray-400 group-open:rotate-180 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </summary>
+                        <p class="mt-3 text-sm text-gray-600 leading-relaxed">
+                            PNG is a lossless format, so it cannot reduce quality the way JPG or WebP can. If you want a much smaller file size, switch the Output Format to <strong>JPG</strong> or <strong>WebP</strong> before compressing.
+                        </p>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 7. Clean Minimal Footer -->
+    <footer class="bg-white border-t border-gray-100 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-gray-500">
+            <p class="font-medium text-gray-700">&copy; 2026 QuickCompress. All rights reserved.</p>
+            <p>Made for easy, private file compression.</p>
+        </div>
+    </footer>
+
+    <!-- Client-Side Compression Engine -->
+    <script>
+        const state = {
+            originalFile: null,
+            originalUrl: null,
+            isPdfInput: false,
+            pdfDoc: null,
+            pdfPageCount: 0,
+            originalImage: null,
+            originalPreviewDataUrl: null,
+            selectedFormat: 'auto',
+            compressedBlob: null,
+            compressedUrl: null,
+            isCompressing: false
+        };
+
+        const els = {
+            messageBanner: document.getElementById('messageBanner'),
+            bannerIcon: document.getElementById('bannerIcon'),
+            bannerText: document.getElementById('bannerText'),
+            heroUploadGrid: document.getElementById('heroUploadGrid'),
+            workspaceSection: document.getElementById('workspaceSection'),
+            dropZone: document.getElementById('dropZone'),
+            uploadTriggerBtn: document.getElementById('uploadTriggerBtn'),
+            fileInput: document.getElementById('fileInput'),
+            miniThumb: document.getElementById('miniThumb'),
+            origFileName: document.getElementById('origFileName'),
+            origTypeBadge: document.getElementById('origTypeBadge'),
+            origFileSize: document.getElementById('origFileSize'),
+            origMeta: document.getElementById('origMeta'),
+            changeFileBtn: document.getElementById('changeFileBtn'),
+            formatHint: document.getElementById('formatHint'),
+            pdfPageSelectorBox: document.getElementById('pdfPageSelectorBox'),
+            pdfPageSelect: document.getElementById('pdfPageSelect'),
+            targetSizeInput: document.getElementById('targetSizeInput'),
+            targetUnitSelect: document.getElementById('targetUnitSelect'),
+            allowResizeCheckbox: document.getElementById('allowResizeCheckbox'),
+            compressBtn: document.getElementById('compressBtn'),
+            progressContainer: document.getElementById('progressContainer'),
+            statusText: document.getElementById('statusText'),
+            progressPercent: document.getElementById('progressPercent'),
+            progressBar: document.getElementById('progressBar'),
+            resultsSection: document.getElementById('resultsSection'),
+            reductionBadge: document.getElementById('reductionBadge'),
+            downloadBtn: document.getElementById('downloadBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            statOrigFormat: document.getElementById('statOrigFormat'),
+            statNewFormat: document.getElementById('statNewFormat'),
+            statOrigSize: document.getElementById('statOrigSize'),
+            statNewSize: document.getElementById('statNewSize'),
+            statOrigMeta: document.getElementById('statOrigMeta'),
+            statNewMeta: document.getElementById('statNewMeta'),
+            previewBeforeImg: document.getElementById('previewBeforeImg'),
+            previewAfterImg: document.getElementById('previewAfterImg'),
+            compressionDetailNote: document.getElementById('compressionDetailNote')
+        };
+
+        /* ------------------------- UI Helpers ------------------------- */
+
+        function showBanner(message, type = 'info') {
+            els.bannerText.textContent = message;
+            els.messageBanner.className = 'rounded-2xl p-4 text-sm font-medium border flex items-start justify-between gap-3 animate-fade-up';
+            if (type === 'error') {
+                els.messageBanner.classList.add('bg-red-50', 'border-red-200', 'text-red-700');
+                els.bannerIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+            } else if (type === 'warning') {
+                els.messageBanner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                els.bannerIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>';
+            } else {
+                els.messageBanner.classList.add('bg-[#EEF0FF]', 'border-[#5258E4]/25', 'text-[#5258E4]');
+                els.bannerIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+            }
+            els.messageBanner.classList.remove('hidden');
+        }
+
+        function hideBanner() {
+            els.messageBanner.classList.add('hidden');
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes <= 0) return '0 B';
+            const kb = bytes / 1024;
+            if (kb < 1024) return `${kb.toFixed(kb >= 100 ? 0 : 1)} KB`;
+            const mb = kb / 1024;
+            return `${mb.toFixed(mb >= 100 ? 1 : 2)} MB`;
+        }
+
+        async function updateProgress(percent, text) {
+            const p = Math.min(100, Math.max(0, Math.round(percent)));
+            els.progressBar.style.width = `${p}%`;
+            els.progressPercent.textContent = `${p}%`;
+            els.statusText.textContent = text;
+            await new Promise(r => setTimeout(r, 12));
+        }
+
+        function getResolvedOutputFormat() {
+            if (state.selectedFormat !== 'auto') return state.selectedFormat;
+            return state.isPdfInput ? 'application/pdf' : 'image/jpeg';
+        }
+
+        function getExtension(mime) {
+            if (mime === 'application/pdf') return 'pdf';
+            if (mime === 'image/png') return 'png';
+            if (mime === 'image/webp') return 'webp';
+            return 'jpg';
+        }
+
+        function getLabel(mime) {
+            return getExtension(mime).toUpperCase();
+        }
+
+        function updateFormatHints() {
+            const resolved = getResolvedOutputFormat();
+            if (resolved === 'image/png') {
+                els.formatHint.textContent = 'PNG is lossless (supports transparency). For much smaller file sizes, try switching to JPG or WebP.';
+            } else if (resolved === 'application/pdf') {
+                els.formatHint.textContent = state.isPdfInput
+                    ? `All ${state.pdfPageCount} PDF page(s) will be re-compressed into one single PDF document.`
+                    : 'Your image will be embedded and compressed inside a single PDF document.';
+            } else if (resolved === 'image/webp') {
+                els.formatHint.textContent = 'WebP gives excellent quality at very small file sizes on modern phones and browsers.';
+            } else {
+                els.formatHint.textContent = 'JPG is universally supported on every device and gives the most accurate target file sizes.';
+            }
+
+            if (state.isPdfInput && state.pdfPageCount > 1 && resolved !== 'application/pdf') {
+                els.pdfPageSelectorBox.classList.remove('hidden');
+            } else {
+                els.pdfPageSelectorBox.classList.add('hidden');
+            }
+        }
+
+        /* ------------------------- File Loading ------------------------- */
+
+        async function renderPdfPageToCanvas(pdfDoc, pageNumber, scale = 1.5) {
+            const page = await pdfDoc.getPage(pageNumber);
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(viewport.width));
+            canvas.height = Math.max(1, Math.round(viewport.height));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            return canvas;
+        }
+
+        function setDefaultTargetSize(bytes) {
+            const mb = bytes / (1024 * 1024);
+            if (mb >= 2) {
+                els.targetUnitSelect.value = 'MB';
+                els.targetSizeInput.value = Math.max(0.5, Number((mb * 0.4).toFixed(1)));
+            } else {
+                const kb = bytes / 1024;
+                els.targetUnitSelect.value = 'KB';
+                els.targetSizeInput.value = Math.max(20, Math.round(kb * 0.5));
+            }
+        }
+
+        async function handleFile(file) {
+            hideBanner();
+            if (!file) return;
+
+            const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+            const isImg = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|bmp|gif|avif|svg)$/i.test(file.name);
+
+            if (!isPdf && !isImg) {
+                showBanner('Unsupported file format. Please upload an image (JPG, PNG, WebP, BMP, GIF, AVIF, SVG) or PDF.', 'error');
+                return;
+            }
+
+            if (state.originalUrl) URL.revokeObjectURL(state.originalUrl);
+            if (state.compressedUrl) URL.revokeObjectURL(state.compressedUrl);
+
+            state.originalFile = file;
+            state.isPdfInput = isPdf;
+            state.pdfDoc = null;
+            state.pdfPageCount = 0;
+            state.originalImage = null;
+            state.originalPreviewDataUrl = null;
+            state.compressedBlob = null;
+            state.compressedUrl = null;
+
+            els.origFileName.textContent = file.name;
+            els.origFileSize.textContent = formatBytes(file.size);
+            setDefaultTargetSize(file.size);
+
+            try {
+                if (isPdf) {
+                    if (!window.pdfjsLib) throw new Error('PDF.js could not load. Please check your internet connection.');
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    state.pdfDoc = pdfDoc;
+                    state.pdfPageCount = pdfDoc.numPages;
+
+                    els.pdfPageSelect.innerHTML = '';
+                    for (let i = 1; i <= pdfDoc.numPages; i++) {
+                        const opt = document.createElement('option');
+                        opt.value = String(i);
+                        opt.textContent = `Page ${i} of ${pdfDoc.numPages}`;
+                        els.pdfPageSelect.appendChild(opt);
+                    }
+
+                    const previewCanvas = await renderPdfPageToCanvas(pdfDoc, 1, 1.0);
+                    state.originalPreviewDataUrl = previewCanvas.toDataURL('image/jpeg', 0.85);
+                    els.miniThumb.src = state.originalPreviewDataUrl;
+                    els.origTypeBadge.textContent = 'PDF';
+                    els.origMeta.textContent = `${pdfDoc.numPages} page${pdfDoc.numPages > 1 ? 's' : ''}`;
+                } else {
+                    const url = URL.createObjectURL(file);
+                    const img = await new Promise((resolve, reject) => {
+                        const el = new Image();
+                        el.onload = () => resolve(el);
+                        el.onerror = () => reject(new Error('Could not read this image. The file may be corrupted.'));
+                        el.src = url;
+                    });
+                    state.originalUrl = url;
+                    state.originalImage = img;
+                    state.originalPreviewDataUrl = url;
+
+                    const ext = (file.name.split('.').pop() || 'IMG').toUpperCase();
+                    els.miniThumb.src = url;
+                    els.origTypeBadge.textContent = ext;
+                    els.origMeta.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+                }
+
+                updateFormatHints();
+                els.heroUploadGrid.classList.add('hidden');
+                els.resultsSection.classList.add('hidden');
+                els.progressContainer.classList.add('hidden');
+                els.workspaceSection.classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+                showBanner(`Could not open file: ${err.message}`, 'error');
+            }
+        }
+
+        /* ------------------------- Compression Engine ------------------------- */
+
+        function canvasToBlob(canvas, mimeType, quality) {
+            return new Promise((resolve, reject) => {
+                canvas.toBlob(blob => {
+                    if (!blob) reject(new Error('Canvas encoding failed.'));
+                    else resolve(blob);
+                }, mimeType, quality);
+            });
+        }
+
+        function drawToCanvas(source, width, height, fillWhite) {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(width));
+            canvas.height = Math.max(1, Math.round(height));
+            const ctx = canvas.getContext('2d');
+            if (fillWhite) {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+            return canvas;
+        }
+
+        async function buildPdfBlob(sourceCanvases, jpegQuality) {
+            const { jsPDF } = window.jspdf;
+            let pdf = null;
+            for (let i = 0; i < sourceCanvases.length; i++) {
+                const c = sourceCanvases[i];
+                const orientation = c.width >= c.height ? 'landscape' : 'portrait';
+                const dataUrl = c.toDataURL('image/jpeg', jpegQuality);
+                if (i === 0) {
+                    pdf = new jsPDF({ orientation, unit: 'px', format: [c.width, c.height], compress: true });
+                } else {
+                    pdf.addPage([c.width, c.height], orientation);
+                }
+                pdf.addImage(dataUrl, 'JPEG', 0, 0, c.width, c.height, undefined, 'FAST');
+            }
+            return pdf.output('blob');
+        }
+
+        async function compressFile() {
+            if (!state.originalFile || state.isCompressing) return;
+            hideBanner();
+
+            const rawTarget = parseFloat(els.targetSizeInput.value);
+            if (isNaN(rawTarget) || rawTarget <= 0) {
+                showBanner('Please enter a valid target file size greater than 0.', 'error');
+                return;
+            }
+
+            const multiplier = els.targetUnitSelect.value === 'MB' ? 1024 * 1024 : 1024;
+            const targetBytes = Math.round(rawTarget * multiplier);
+            const outputMime = getResolvedOutputFormat();
+            const allowResize = els.allowResizeCheckbox.checked;
+
+            state.isCompressing = true;
+            els.compressBtn.disabled = true;
+            els.progressContainer.classList.remove('hidden');
+            els.resultsSection.classList.add('hidden');
+
+            try {
+                let bestBlob = null;
+                let bestMeta = '';
+                let bestPreviewUrl = null;
+                let detailText = '';
+                let reachedTarget = false;
+
+                if (outputMime === 'application/pdf') {
+                    if (!window.jspdf) throw new Error('jsPDF could not load. Please check your internet connection.');
+
+                    const baseCanvases = [];
+                    if (state.isPdfInput) {
+                        for (let p = 1; p <= state.pdfPageCount; p++) {
+                            await updateProgress((p / state.pdfPageCount) * 25, `Reading PDF page ${p}/${state.pdfPageCount}...`);
+                            baseCanvases.push(await renderPdfPageToCanvas(state.pdfDoc, p, 1.4));
+                        }
+                    } else {
+                        await updateProgress(15, 'Preparing image for PDF...');
+                        baseCanvases.push(drawToCanvas(state.originalImage, state.originalImage.naturalWidth, state.originalImage.naturalHeight, true));
+                    }
+
+                    let scale = 1.0;
+                    const maxScaleSteps = allowResize ? 8 : 1;
+                    let bestQuality = 0.9;
+
+                    for (let s = 0; s < maxScaleSteps; s++) {
+                        const scaledCanvases = baseCanvases.map(c =>
+                            scale === 1.0 ? c : drawToCanvas(c, Math.max(80, c.width * scale), Math.max(80, c.height * scale), true)
+                        );
+                        const basePct = 25 + (s / maxScaleSteps) * 65;
+                        let low = 0.05;
+                        let high = 0.98;
+                        let candidate = null;
+                        let candidateQ = low;
+
+                        const maxBlob = await buildPdfBlob(scaledCanvases, high);
+                        if (maxBlob.size <= targetBytes) {
+                            bestBlob = maxBlob;
+                            bestQuality = high;
+                            reachedTarget = true;
+                            break;
+                        }
+
+                        const minBlob = await buildPdfBlob(scaledCanvases, low);
+                        if (minBlob.size > targetBytes) {
+                            if (!bestBlob || minBlob.size < bestBlob.size) {
+                                bestBlob = minBlob;
+                                bestQuality = low;
+                            }
+                            await updateProgress(basePct, `Resizing PDF pages (${Math.round(scale * 100)}%)...`);
+                        } else {
+                            for (let i = 0; i < 7; i++) {
+                                const mid = (low + high) / 2;
+                                await updateProgress(basePct + i * 2, `Optimizing quality... attempt ${i + 1}`);
+                                const b = await buildPdfBlob(scaledCanvases, mid);
+                                if (b.size <= targetBytes) {
+                                    candidate = b;
+                                    candidateQ = mid;
+                                    low = mid;
+                                } else {
+                                    high = mid;
+                                }
+                            }
+                            bestBlob = candidate || minBlob;
+                            bestQuality = candidate ? candidateQ : low;
+                            reachedTarget = true;
+                            break;
+                        }
+                        scale *= 0.8;
+                    }
+
+                    const pageLabel = `${baseCanvases.length} page${baseCanvases.length > 1 ? 's' : ''}`;
+                    bestMeta = pageLabel;
+                    bestPreviewUrl = state.originalPreviewDataUrl;
+                    detailText = `Compressed to PDF (${pageLabel}) at ~${Math.round(bestQuality * 100)}% quality.`;
+                } else {
+                    let sourceCanvas = null;
+                    if (state.isPdfInput) {
+                        const pageNum = parseInt(els.pdfPageSelect.value || '1', 10);
+                        await updateProgress(10, `Rendering PDF page ${pageNum}...`);
+                        sourceCanvas = await renderPdfPageToCanvas(state.pdfDoc, pageNum, 1.8);
+                    } else {
+                        sourceCanvas = drawToCanvas(state.originalImage, state.originalImage.naturalWidth, state.originalImage.naturalHeight, outputMime === 'image/jpeg');
+                    }
+
+                    const isLossy = outputMime === 'image/jpeg' || outputMime === 'image/webp';
+                    let scale = 1.0;
+                    const maxScaleSteps = allowResize ? 10 : 1;
+                    let bestW = sourceCanvas.width;
+                    let bestH = sourceCanvas.height;
+                    let bestQuality = 1.0;
+
+                    for (let s = 0; s < maxScaleSteps; s++) {
+                        const w = Math.max(16, Math.round(sourceCanvas.width * scale));
+                        const h = Math.max(16, Math.round(sourceCanvas.height * scale));
+                        const c = drawToCanvas(sourceCanvas, w, h, outputMime === 'image/jpeg');
+                        const basePct = 15 + (s / maxScaleSteps) * 75;
+
+                        if (!isLossy) {
+                            await updateProgress(basePct, `Optimizing PNG (${w}×${h} px)...`);
+                            const b = await canvasToBlob(c, outputMime, 1.0);
+                            bestBlob = b;
+                            bestW = w;
+                            bestH = h;
+                            if (b.size <= targetBytes) {
+                                reachedTarget = true;
+                                break;
+                            }
+                        } else {
+                            let low = 0.05;
+                            let high = 0.98;
+                            let candidate = null;
+                            let candidateQ = low;
+
+                            const maxBlob = await canvasToBlob(c, outputMime, high);
+                            if (maxBlob.size <= targetBytes) {
+                                bestBlob = maxBlob;
+                                bestW = w;
+                                bestH = h;
+                                bestQuality = high;
+                                reachedTarget = true;
+                                break;
+                            }
+
+                            const minBlob = await canvasToBlob(c, outputMime, low);
+                            if (minBlob.size > targetBytes) {
+                                if (!bestBlob || minBlob.size < bestBlob.size) {
+                                    bestBlob = minBlob;
+                                    bestW = w;
+                                    bestH = h;
+                                    bestQuality = low;
+                                }
+                                await updateProgress(basePct, `Resizing dimensions... ${w}×${h} px`);
+                            } else {
+                                for (let i = 0; i < 8; i++) {
+                                    const mid = (low + high) / 2;
+                                    await updateProgress(basePct + i * 1.5, `Optimizing quality... attempt ${i + 1}`);
+                                    const b = await canvasToBlob(c, outputMime, mid);
+                                    if (b.size <= targetBytes) {
+                                        candidate = b;
+                                        candidateQ = mid;
+                                        low = mid;
+                                    } else {
+                                        high = mid;
+                                    }
+                                }
+                                bestBlob = candidate || minBlob;
+                                bestW = w;
+                                bestH = h;
+                                bestQuality = candidate ? candidateQ : low;
+                                reachedTarget = true;
+                                break;
+                            }
+                        }
+                        scale *= 0.88;
+                        if (w <= 48 || h <= 48) break;
+                    }
+
+                    bestMeta = `${bestW} × ${bestH} px`;
+                    detailText = isLossy
+                        ? `Compressed to ${getLabel(outputMime)} at ~${Math.round(bestQuality * 100)}% quality (${bestW}×${bestH} px).`
+                        : `Lossless PNG exported at ${bestW}×${bestH} px.`;
+                }
+
+                await updateProgress(100, 'Done!');
+
+                if (state.compressedUrl) URL.revokeObjectURL(state.compressedUrl);
+                state.compressedBlob = bestBlob;
+                state.compressedUrl = URL.createObjectURL(bestBlob);
+
+                const origSize = state.originalFile.size;
+                const newSize = bestBlob.size;
+                const savedBytes = origSize - newSize;
+                const savedPct = origSize > 0 ? (savedBytes / origSize) * 100 : 0;
+
+                els.statOrigFormat.textContent = els.origTypeBadge.textContent;
+                els.statNewFormat.textContent = getLabel(outputMime);
+                els.statOrigSize.textContent = formatBytes(origSize);
+                els.statNewSize.textContent = formatBytes(newSize);
+                els.statOrigMeta.textContent = els.origMeta.textContent;
+                els.statNewMeta.textContent = bestMeta;
+
+                els.reductionBadge.textContent = savedBytes >= 0
+                    ? `Saved ${savedPct.toFixed(0)}% (${formatBytes(savedBytes)} smaller)`
+                    : `Output is ${Math.abs(savedPct).toFixed(0)}% larger than original`;
+
+                els.previewBeforeImg.src = state.originalPreviewDataUrl;
+                els.previewAfterImg.src = outputMime === 'application/pdf' ? bestPreviewUrl : state.compressedUrl;
+
+                const baseName = state.originalFile.name.replace(/\.[^/.]+$/, '');
+                const ext = getExtension(outputMime);
+                els.downloadBtn.href = state.compressedUrl;
+                els.downloadBtn.download = `${baseName}-compressed.${ext}`;
+                els.compressionDetailNote.textContent = detailText;
+
+                if (!reachedTarget) {
+                    const tip = outputMime === 'image/png'
+                        ? 'PNG is lossless, so try switching Output Format to JPG or WebP for a much smaller size.'
+                        : 'Try turning on "Auto-resize dimensions" or entering a slightly larger target size.';
+                    showBanner(`Closest result achieved: ${formatBytes(newSize)} (target was ${rawTarget} ${els.targetUnitSelect.value}). ${tip}`, 'warning');
+                }
+
+                els.resultsSection.classList.remove('hidden');
+                els.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (err) {
+                console.error(err);
+                showBanner(`Compression failed: ${err.message}`, 'error');
+            } finally {
+                state.isCompressing = false;
+                els.compressBtn.disabled = false;
+            }
+        }
+
+        function resetApp() {
+            if (state.originalUrl) URL.revokeObjectURL(state.originalUrl);
+            if (state.compressedUrl) URL.revokeObjectURL(state.compressedUrl);
+            state.originalFile = null;
+            state.pdfDoc = null;
+            state.originalImage = null;
+            state.compressedBlob = null;
+            els.fileInput.value = '';
+            hideBanner();
+            els.workspaceSection.classList.add('hidden');
+            els.resultsSection.classList.add('hidden');
+            els.heroUploadGrid.classList.remove('hidden');
+        }
+
+        /* ------------------------- Event Listeners ------------------------- */
+
+        els.dropZone.addEventListener('click', (e) => {
+            if (e.target !== els.fileInput) els.fileInput.click();
+        });
+        els.uploadTriggerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            els.fileInput.click();
+        });
+        els.fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            els.dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                els.dropZone.classList.add('drop-zone-active');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            els.dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                els.dropZone.classList.remove('drop-zone-active');
+            });
+        });
+        els.dropZone.addEventListener('drop', (e) => {
+            const file = e.dataTransfer?.files?.[0];
+            if (file) handleFile(file);
+        });
+
+        document.querySelectorAll('.format-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.selectedFormat = btn.dataset.format;
+                document.querySelectorAll('.format-pill').forEach(b => {
+                    b.classList.remove('format-pill-active');
+                    b.classList.add('bg-[#F8F9FC]', 'text-gray-700');
+                });
+                btn.classList.add('format-pill-active');
+                btn.classList.remove('bg-[#F8F9FC]', 'text-gray-700');
+                updateFormatHints();
+            });
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                els.targetSizeInput.value = btn.dataset.size;
+                els.targetUnitSelect.value = btn.dataset.unit;
+            });
+        });
+
+        els.compressBtn.addEventListener('click', compressFile);
+        els.changeFileBtn.addEventListener('click', resetApp);
+        els.resetBtn.addEventListener('click', resetApp);
+    </script>
+</body>
+</html>
